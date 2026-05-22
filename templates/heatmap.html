@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - Heatmap</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item active"><i class="ph-fill ph-squares-four"></i> HEATMAP</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="#" class="active">Terminal</a>
+                    <a href="/markets">Markets</a>
+                    <a href="#">Insights</a>
+                </div>
+                <div class="nav-right">
+                    <div class="search-bar">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" placeholder="Search Markets...">
+                    </div>
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="heatmap-container">
+                <!-- Heatmap Header -->
+                <div class="heatmap-header">
+                    <div class="heatmap-title">
+                        <h2>Market Heatmap</h2>
+                        <p>Global Cryptocurrency Performance by Market Capitalization</p>
+                    </div>
+                    <div class="heatmap-controls">
+                        <div class="timeframes">
+                            <button>1H</button>
+                            <button class="active">24H</button>
+                            <button>7D</button>
+                        </div>
+                        <button class="outline-btn filters-btn"><i class="ph ph-faders"></i> FILTERS</button>
+                    </div>
+                </div>
+
+                <!-- CSS Grid Heatmap -->
+                <div class="heatmap-grid" id="heatmap-grid">
+                    <!-- BTC -->
+                    <div class="heat-block block-btc" id="block-bitcoin">
+                        <div class="heat-content">
+                            <h1>BTC</h1>
+                            <div class="heat-change">+4.28%</div>
+                            <div class="heat-price">$68,432.12</div>
+                        </div>
+                    </div>
+                    <!-- ETH -->
+                    <div class="heat-block block-eth" id="block-ethereum">
+                        <div class="heat-content">
+                            <h2>ETH</h2>
+                            <div class="heat-change">-1.14%</div>
+                            <div class="heat-price">$3,452.90</div>
+                        </div>
+                    </div>
+                    <!-- SOL -->
+                    <div class="heat-block block-sol" id="block-solana">
+                        <div class="heat-content">
+                            <h3>SOL</h3>
+                            <div class="heat-change">+8.52%</div>
+                        </div>
+                    </div>
+                    <!-- BNB -->
+                    <div class="heat-block block-bnb" id="block-binancecoin">
+                        <div class="heat-content">
+                            <h3>BNB</h3>
+                            <div class="heat-change">+1.24%</div>
+                        </div>
+                    </div>
+                    <!-- XRP -->
+                    <div class="heat-block block-xrp" id="block-ripple">
+                        <div class="heat-content">
+                            <h3>XRP</h3>
+                            <div class="heat-change">-0.45%</div>
+                        </div>
+                    </div>
+                    <!-- ADA -->
+                    <div class="heat-block block-ada" id="block-cardano">
+                        <div class="heat-content">
+                            <h3>ADA</h3>
+                            <div class="heat-change">+2.11%</div>
+                        </div>
+                    </div>
+                    <!-- DOGE -->
+                    <div class="heat-block block-doge" id="block-dogecoin">
+                        <div class="heat-content">
+                            <h2>DOGE</h2>
+                            <div class="heat-change">+14.2%</div>
+                        </div>
+                    </div>
+                    <!-- SHIB -->
+                    <div class="heat-block block-shib" id="block-shiba-inu">
+                        <div class="heat-content">
+                            <h4>SHIB</h4>
+                            <div class="heat-change">+0.9%</div>
+                        </div>
+                    </div>
+                    <!-- TON -->
+                    <div class="heat-block block-ton" id="block-the-open-network">
+                        <div class="heat-content">
+                            <h4>TON</h4>
+                            <div class="heat-change">+1.5%</div>
+                        </div>
+                    </div>
+                    <!-- DOT -->
+                    <div class="heat-block block-dot" id="block-polkadot">
+                        <div class="heat-content">
+                            <h5>DOT</h5>
+                            <div class="heat-change">+5%</div>
+                        </div>
+                    </div>
+                    <!-- AVAX -->
+                    <div class="heat-block block-avax" id="block-avalanche-2">
+                        <div class="heat-content">
+                            <h5>AVAX</h5>
+                            <div class="heat-change">-2%</div>
+                        </div>
+                    </div>
+                    <!-- LINK -->
+                    <div class="heat-block block-link" id="block-chainlink">
+                        <div class="heat-content">
+                            <h5>LINK</h5>
+                            <div class="heat-change">+12%</div>
+                        </div>
+                    </div>
+                    <!-- MATIC -->
+                    <div class="heat-block block-matic" id="block-matic-network">
+                        <div class="heat-content">
+                            <h4>MATIC</h4>
+                            <div class="heat-change">-3.8%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Bottom Right Action Button -->
+                <button class="floating-action-btn">
+                    <i class="ph ph-arrows-left-right"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/heatmap.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

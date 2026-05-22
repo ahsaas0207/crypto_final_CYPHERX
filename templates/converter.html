@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - Converter</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item active"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph ph-squares-four"></i> HEATMAP</a>
+                <a href="/dex" class="nav-item"><i class="ph ph-swap"></i> DEX</a>
+                <a href="/futures" class="nav-item"><i class="ph ph-chart-line-up"></i> FUTURES</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/markets">Markets</a>
+                    <a href="/converter" class="active">Converter</a>
+                    <a href="#">Exchange</a>
+                </div>
+                <div class="nav-right">
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="converter-container">
+                <div class="converter-grid">
+                    <!-- Left: Currency Converter -->
+                    <div class="widget converter-widget">
+                        <h2>Currency Converter</h2>
+                        
+                        <div class="convert-box">
+                            <div class="convert-label">FROM</div>
+                            <div class="convert-input-group">
+                                <input type="number" id="convert-from-amount" value="1.00" min="0">
+                                <div class="coin-selector">
+                                    <div class="coin-icon" id="from-icon">₿</div>
+                                    <select id="convert-from-coin">
+                                        <!-- Options populated by JS -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="swap-container">
+                            <button class="swap-btn" id="swap-btn"><i class="ph ph-arrows-down-up"></i></button>
+                        </div>
+
+                        <div class="convert-box">
+                            <div class="convert-label">TO</div>
+                            <div class="convert-input-group">
+                                <input type="number" id="convert-to-amount" value="0.00" min="0">
+                                <div class="coin-selector">
+                                    <div class="coin-icon" id="to-icon">$</div>
+                                    <select id="convert-to-coin">
+                                        <option value="usd">USD</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="current-rate-card">
+                            <div class="rate-header">
+                                <span>Current Rate</span>
+                                <span class="rate-change positive" id="rate-change">+1.24% (24h)</span>
+                            </div>
+                            <h3 id="current-rate-text">1 BTC = 64,230.15 USD</h3>
+                            <div class="rate-time"><i class="ph ph-clock"></i> Last updated: Just now</div>
+                        </div>
+
+                        <button class="convert-action-btn">Convert Assets</button>
+                    </div>
+
+                    <!-- Right: History Chart -->
+                    <div class="widget history-widget">
+                        <div class="history-header">
+                            <div>
+                                <h2>BTC / USD History</h2>
+                                <p>Market trend for the last 24 hours</p>
+                            </div>
+                            <div class="timeframes">
+                                <button class="active">24H</button>
+                                <button>1W</button>
+                                <button>1M</button>
+                            </div>
+                        </div>
+                        
+                        <div class="history-chart-container">
+                            <canvas id="historyChart"></canvas>
+                        </div>
+
+                        <div class="history-stats">
+                            <div class="stat-item">
+                                <span>24H LOW</span>
+                                <h3>$61,240</h3>
+                            </div>
+                            <div class="stat-item">
+                                <span>24H HIGH</span>
+                                <h3>$65,892</h3>
+                            </div>
+                            <div class="stat-item">
+                                <span>VOLUME</span>
+                                <h3>12.4B</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Widgets -->
+                <div class="converter-bottom-widgets">
+                    <div class="widget small-widget">
+                        <div class="widget-icon green-bg"><i class="ph ph-trend-up"></i></div>
+                        <div class="widget-info">
+                            <span>ETH Momentum</span>
+                            <h3 class="positive">+4.2%</h3>
+                        </div>
+                    </div>
+                    <div class="widget small-widget">
+                        <div class="widget-icon red-bg"><i class="ph-fill ph-lightning"></i></div>
+                        <div class="widget-info">
+                            <span>Gas Price</span>
+                            <h3>18 Gwei</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/converter.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

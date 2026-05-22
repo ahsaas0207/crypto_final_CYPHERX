@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - DEX Explorer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .dex-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .dapp-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dapp-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.1);
+        }
+
+        .dapp-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, transparent 50%, rgba(59, 130, 246, 0.05) 50%);
+            z-index: 0;
+        }
+
+        .dapp-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1;
+        }
+
+        .dapp-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-panel-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--accent-blue);
+            border: 1px solid var(--border-color);
+        }
+
+        .dapp-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .dapp-category {
+            font-size: 11px;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .dapp-description {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.6;
+            min-height: 60px;
+            z-index: 1;
+        }
+
+        .dapp-stats {
+            display: flex;
+            gap: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            z-index: 1;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .launch-btn {
+            width: 100%;
+            background: var(--bg-panel-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            z-index: 1;
+        }
+
+        .launch-btn:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .page-header {
+            padding: 40px 30px 10px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph ph-squares-four"></i> HEATMAP</a>
+                <a href="/dex" class="nav-item active"><i class="ph ph-swap"></i> DEX</a>
+                <a href="/futures" class="nav-item"><i class="ph ph-chart-line-up"></i> FUTURES</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/markets">Markets</a>
+                    <a href="/converter">Converter</a>
+                    <a href="/dex" class="active">DEX Explorer</a>
+                </div>
+                <div class="nav-right">
+                    <div class="search-bar">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" placeholder="Search dApps...">
+                    </div>
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-header">
+                <h2>Decentralized Exchanges</h2>
+                <p>Access the world's leading liquidity protocols directly from CypherX.</p>
+            </div>
+
+            <div class="dex-grid">
+                <!-- Uniswap -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon"><i class="ph-fill ph-unicorn"></i></div>
+                        <div class="dapp-info">
+                            <h3>Uniswap</h3>
+                            <span class="dapp-category">Multi-Chain</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">Swap, earn, and build on the leading decentralized crypto trading protocol.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$5.2B</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Volume (24h)</span>
+                            <span class="stat-value">$1.1B</span>
+                        </div>
+                    </div>
+                    <a href="https://app.uniswap.org/" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- PancakeSwap -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #d1884f;"><i class="ph-fill ph-cooking-pot"></i></div>
+                        <div class="dapp-info">
+                            <h3>PancakeSwap</h3>
+                            <span class="dapp-category">BNB Chain</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">The most popular AMM on BNB Chain. Trade, earn, and win crypto with ease.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$2.1B</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Volume (24h)</span>
+                            <span class="stat-value">$450M</span>
+                        </div>
+                    </div>
+                    <a href="https://pancakeswap.finance/swap" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- 1inch -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #2f8af5;"><i class="ph-fill ph-lightning"></i></div>
+                        <div class="dapp-info">
+                            <h3>1inch</h3>
+                            <span class="dapp-category">Aggregator</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">Get the best rates across multiple DEXs with 1inch's advanced aggregation protocol.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Networks</span>
+                            <span class="stat-value">12+</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Efficiency</span>
+                            <span class="stat-value">Optimal</span>
+                        </div>
+                    </div>
+                    <a href="https://app.1inch.io/" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- SushiSwap -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #fa52a0;"><i class="ph-fill ph-fish"></i></div>
+                        <div class="dapp-info">
+                            <h3>SushiSwap</h3>
+                            <span class="dapp-category">Multi-Chain</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">An evolved AMM with yield farming, lending, and community-driven governance.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$380M</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Yield</span>
+                            <span class="stat-value">High</span>
+                        </div>
+                    </div>
+                    <a href="https://www.sushi.com/swap" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- Jupiter -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #c7f284;"><i class="ph-fill ph-planet"></i></div>
+                        <div class="dapp-info">
+                            <h3>Jupiter</h3>
+                            <span class="dapp-category">Solana</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">The best swap aggregator on Solana. High speed, low fees, and best price execution.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$420M</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Volume (24h)</span>
+                            <span class="stat-value">$800M</span>
+                        </div>
+                    </div>
+                    <a href="https://jup.ag/" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- Curve -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #6188ff;"><i class="ph-fill ph-waves"></i></div>
+                        <div class="dapp-info">
+                            <h3>Curve Finance</h3>
+                            <span class="dapp-category">Stablecoins</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">Optimized for low-slippage stablecoin swaps and deep liquidity pools.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$2.4B</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Slippage</span>
+                            <span class="stat-value">Minimal</span>
+                        </div>
+                    </div>
+                    <a href="https://curve.fi/" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- Balancer -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #ffffff;"><i class="ph-fill ph-scales"></i></div>
+                        <div class="dapp-info">
+                            <h3>Balancer</h3>
+                            <span class="dapp-category">Asset Management</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">A protocol for programmable liquidity and automated portfolio management.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$1.1B</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Pools</span>
+                            <span class="stat-value">Custom</span>
+                        </div>
+                    </div>
+                    <a href="https://balancer.fi/" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+
+                <!-- Aerodrome -->
+                <div class="dapp-card">
+                    <div class="dapp-header">
+                        <div class="dapp-icon" style="color: #0052ff;"><i class="ph-fill ph-wind"></i></div>
+                        <div class="dapp-info">
+                            <h3>Aerodrome</h3>
+                            <span class="dapp-category">Base</span>
+                        </div>
+                    </div>
+                    <p class="dapp-description">The central liquidity hub on Base. Next-generation AMM with powerful incentives.</p>
+                    <div class="dapp-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TVL</span>
+                            <span class="stat-value">$780M</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Volume (24h)</span>
+                            <span class="stat-value">$120M</span>
+                        </div>
+                    </div>
+                    <a href="https://aerodrome.finance/" target="_blank" class="launch-btn">Launch App <i class="ph ph-arrow-square-out"></i></a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - SIP Calculator</title>
+    <meta name="description" content="Calculate your Systematic Investment Plan returns for crypto assets with CypherX's interactive SIP Calculator.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph ph-squares-four"></i> HEATMAP</a>
+                <a href="/dex" class="nav-item"><i class="ph ph-swap"></i> DEX</a>
+                <a href="/futures" class="nav-item"><i class="ph ph-chart-line-up"></i> FUTURES</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item active"><i class="ph-fill ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/sip" class="active">SIP Calculator</a>
+                    <a href="/converter">Converter</a>
+                    <a href="/markets">Markets</a>
+                </div>
+                <div class="nav-right">
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="sip-page-container">
+                <!-- Page Header -->
+                <div class="sip-page-header">
+                    <div>
+                        <h2><i class="ph-fill ph-chart-line-up" style="color: var(--accent-blue);"></i> SIP Calculator</h2>
+                        <p>Plan your crypto investments with systematic monthly contributions</p>
+                    </div>
+                </div>
+
+                <div class="sip-page-grid">
+                    <!-- Left: Calculator -->
+                    <div class="widget sip-calculator-widget">
+                        <h3>Investment Parameters</h3>
+
+                        <div class="sip-page-field">
+                            <label>Monthly Investment</label>
+                            <div class="sip-input-row">
+                                <span class="sip-currency">₹</span>
+                                <input type="number" id="sip-monthly" value="5000" min="100" step="500">
+                            </div>
+                            <input type="range" id="sip-monthly-range" min="500" max="200000" step="500" value="5000" class="sip-slider">
+                            <div class="sip-range-labels"><span>₹500</span><span>₹2,00,000</span></div>
+                        </div>
+
+                        <div class="sip-page-field">
+                            <label>Expected Annual Return (%)</label>
+                            <div class="sip-input-row">
+                                <span class="sip-currency">%</span>
+                                <input type="number" id="sip-rate" value="12" min="1" max="100" step="0.5">
+                            </div>
+                            <input type="range" id="sip-rate-range" min="1" max="50" step="0.5" value="12" class="sip-slider">
+                            <div class="sip-range-labels"><span>1%</span><span>50%</span></div>
+                        </div>
+
+                        <div class="sip-page-field">
+                            <label>Investment Duration (Years)</label>
+                            <div class="sip-input-row">
+                                <span class="sip-currency"><i class="ph ph-calendar"></i></span>
+                                <input type="number" id="sip-years" value="5" min="1" max="30" step="1">
+                            </div>
+                            <input type="range" id="sip-years-range" min="1" max="30" step="1" value="5" class="sip-slider">
+                            <div class="sip-range-labels"><span>1 yr</span><span>30 yrs</span></div>
+                        </div>
+
+                        <!-- Quick Presets -->
+                        <div class="sip-presets">
+                            <label>Quick Presets</label>
+                            <div class="sip-preset-btns">
+                                <button class="sip-preset-btn" data-monthly="1000" data-rate="12" data-years="3">Conservative</button>
+                                <button class="sip-preset-btn active" data-monthly="5000" data-rate="15" data-years="5">Balanced</button>
+                                <button class="sip-preset-btn" data-monthly="10000" data-rate="20" data-years="10">Aggressive</button>
+                                <button class="sip-preset-btn" data-monthly="25000" data-rate="25" data-years="15">Crypto Max</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Results -->
+                    <div class="sip-results-column">
+                        <!-- Result Cards -->
+                        <div class="sip-result-cards-grid">
+                            <div class="widget sip-big-card invested-card">
+                                <div class="sip-big-label">INVESTED AMOUNT</div>
+                                <div class="sip-big-value" id="sip-invested">₹3,00,000</div>
+                                <div class="sip-big-sub" id="sip-months-text">60 months × ₹5,000</div>
+                            </div>
+                            <div class="widget sip-big-card returns-card">
+                                <div class="sip-big-label">ESTIMATED RETURNS</div>
+                                <div class="sip-big-value" id="sip-returns">₹1,12,432</div>
+                                <div class="sip-big-sub" id="sip-return-pct">+37.5% gain</div>
+                            </div>
+                            <div class="widget sip-big-card total-card">
+                                <div class="sip-big-label">TOTAL VALUE</div>
+                                <div class="sip-big-value" id="sip-total">₹4,12,432</div>
+                                <div class="sip-big-sub" id="sip-multiplier">1.37x return</div>
+                            </div>
+                        </div>
+
+                        <!-- Chart -->
+                        <div class="widget sip-chart-widget">
+                            <div class="sip-chart-header">
+                                <h3>Growth Projection</h3>
+                                <div class="sip-chart-legend">
+                                    <span><span class="sip-dot invested"></span> Invested</span>
+                                    <span><span class="sip-dot returns"></span> Returns</span>
+                                </div>
+                            </div>
+                            <div class="sip-chart-container">
+                                <canvas id="sipGrowthChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Breakdown Bar -->
+                        <div class="widget sip-breakdown-widget">
+                            <h3>Investment Breakdown</h3>
+                            <div class="sip-breakdown-bar">
+                                <div class="sip-bar-invested" id="sip-bar-invested" style="width: 73%;"><span id="sip-bar-inv-pct">73%</span></div>
+                                <div class="sip-bar-returns" id="sip-bar-returns" style="width: 27%;"><span id="sip-bar-ret-pct">27%</span></div>
+                            </div>
+                            <div class="sip-breakdown-legend">
+                                <div><span class="sip-dot invested"></span> Invested: <strong id="sip-bd-invested">₹3,00,000</strong></div>
+                                <div><span class="sip-dot returns"></span> Returns: <strong id="sip-bd-returns">₹1,12,432</strong></div>
+                            </div>
+
+                            <!-- Year-by-year table -->
+                            <div class="sip-yearly-table-wrap">
+                                <table class="sip-yearly-table" id="sip-yearly-table">
+                                    <thead>
+                                        <tr><th>Year</th><th>Invested</th><th>Returns</th><th>Total Value</th></tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/sip.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - Portfolio</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph-fill ph-squares-four"></i> HEATMAP</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item active"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/markets">Markets</a>
+                    <a href="/portfolio" class="active">Portfolio</a>
+                    <a href="#">Exchange</a>
+                </div>
+                <div class="nav-right">
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="portfolio-container">
+                <!-- Top Section: Balance & PNL -->
+                <div class="portfolio-top-grid">
+                    <div class="widget balance-widget">
+                        <i class="ph-fill ph-wallet watermark-icon"></i>
+                        <div class="balance-header">TOTAL BALANCE</div>
+                        <div class="balance-amount">
+                            <h2 id="total-balance">$0.00</h2>
+                            <span class="positive-badge" id="total-change">+0.0%</span>
+                        </div>
+                        <div class="balance-actions">
+                            <button class="btn-primary"><i class="ph ph-plus"></i> Add Asset</button>
+                            <button class="btn-outline">Withdraw</button>
+                        </div>
+                    </div>
+                    
+                    <div class="widget pnl-widget">
+                        <div class="pnl-header">24H PROFIT/LOSS</div>
+                        <h3 class="positive-text" id="daily-pnl">+$0.00</h3>
+                        <div class="realized-text" id="realized-pnl">Realized: $0.00</div>
+                        
+                        <div class="yield-section">
+                            <div class="yield-header">
+                                <span>Monthly Yield</span>
+                                <span class="positive-text" id="monthly-yield">+0.0%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Section: Charts -->
+                <div class="portfolio-middle-grid">
+                    <div class="widget distribution-widget">
+                        <h3>DISTRIBUTION</h3>
+                        <div class="donut-container">
+                            <canvas id="distributionChart"></canvas>
+                            <div class="donut-center-text">
+                                <span>ASSETS</span>
+                                <h4 id="asset-count">0</h4>
+                            </div>
+                        </div>
+                        <div class="distribution-legend" id="distribution-legend">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="widget pulse-widget">
+                        <div class="pulse-header">
+                            <h3>MARKET PULSE</h3>
+                            <div class="pulse-tabs">
+                                <button class="active">LIVE</button>
+                                <button>1H</button>
+                            </div>
+                        </div>
+                        <div class="pulse-chart-container">
+                            <canvas id="pulseChart"></canvas>
+                        </div>
+                        <div class="pulse-stats">
+                            <div class="pulse-stat-box">
+                                <span>Vol 24h</span>
+                                <h4 id="vol-24h">$1.2B</h4>
+                            </div>
+                            <div class="pulse-stat-box">
+                                <span>Dominance</span>
+                                <h4 id="dominance">52.1%</h4>
+                            </div>
+                            <div class="pulse-stat-box">
+                                <span>Fear/Greed</span>
+                                <h4 class="positive-text" id="fear-greed">74 Greed</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Section: Assets Table -->
+                <div class="widget assets-table-widget">
+                    <div class="assets-table-header">
+                        <h3>YOUR ASSETS</h3>
+                        <div class="search-bar table-search">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" placeholder="Filter assets...">
+                        </div>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ASSET</th>
+                                <th>QUANTITY</th>
+                                <th>PRICE</th>
+                                <th>MARKET VALUE</th>
+                                <th>24H CHANGE</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portfolio-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="view-all-container">
+                        <button class="view-all-btn">VIEW ALL <span id="total-assets-count">14</span> ASSETS</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

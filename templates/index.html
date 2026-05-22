@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - Institutional Grade Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item active"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph ph-squares-four"></i> HEATMAP</a>
+                <a href="/dex" class="nav-item"><i class="ph ph-swap"></i> DEX</a>
+                <a href="/futures" class="nav-item"><i class="ph ph-chart-line-up"></i> FUTURES</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/markets" class="active">Markets</a>
+                    <a href="/converter">Converter</a>
+                    <a href="#">Exchange</a>
+                </div>
+                <div class="nav-right">
+                    <div class="search-bar">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="dashboard-search" placeholder="Search assets...">
+                    </div>
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Ticker Tape -->
+            <div class="ticker-tape">
+                <div class="tickers" id="ticker-container">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="global-mcap" id="global-mcap">GLOBAL MCAP: --</div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Main Chart Widget -->
+                <div class="widget chart-widget">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <h2>BTC / USD</h2>
+                            <span class="badge">LIVE PREDICTION</span>
+                        </div>
+                        <div class="chart-controls">
+                            <div class="timeframes" id="main-timeframes">
+                                <button class="timeframe-btn active" data-timeframe="1H">1H</button>
+                                <button class="timeframe-btn" data-timeframe="4H">4H</button>
+                                <button class="timeframe-btn" data-timeframe="1D">1D</button>
+                                <button class="timeframe-btn" data-timeframe="1W">1W</button>
+                            </div>
+                            <button class="fullscreen-btn"><i class="ph ph-corners-out"></i></button>
+                        </div>
+                    </div>
+                    <div class="chart-price" id="main-price-container">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                    <div class="chart-x-axis">
+                        <span>12:00</span>
+                        <span>14:00</span>
+                        <span>16:00</span>
+                        <span>18:00</span>
+                        <span class="highlight">NOW (PREDICTION START)</span>
+                        <span>+2H</span>
+                        <span>+4H</span>
+                    </div>
+                </div>
+
+                <!-- Top Gainers Widget -->
+                <div class="widget gainers-widget">
+                    <h3><i class="ph ph-trend-up"></i> TOP PREDICTED GAINERS (24H)</h3>
+                    <div class="gainers-list" id="gainers-list">
+                        <!-- Populated by JS -->
+                    </div>
+                    <button class="outline-btn">VIEW FULL ANALYSIS</button>
+                </div>
+
+                <!-- Market Pulse -->
+                <div class="widget pulse-widget">
+                    <div class="widget-header">
+                        <h3>MARKET PULSE</h3>
+                        <i class="ph ph-chart-line-up"></i>
+                    </div>
+                    <div class="pulse-content" id="pulse-content">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Prediction Accuracy -->
+                <div class="widget accuracy-widget">
+                    <div class="widget-header">
+                        <h3>PREDICTION ACCURACY</h3>
+                        <i class="ph ph-check-circle"></i>
+                    </div>
+                    <div class="accuracy-content" id="accuracy-content">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Whale Activity Widget -->
+                <div class="widget whale-widget">
+                    <h3><i class="ph ph-waves"></i> WHALE ACTIVITY</h3>
+                    <div class="whale-list" id="whale-list">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="elite-banner">
+                        <div class="banner-content">
+                            <h4>Elite Signals Unlocked</h4>
+                            <p>UPGRADE TO PRO</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

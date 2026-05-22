@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - PowerBI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .powerbi-container {
+            padding: 30px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .powerbi-header {
+            margin-bottom: 20px;
+        }
+        
+        .powerbi-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .powerbi-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .powerbi-embed-wrapper {
+            flex: 1;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 0;
+        }
+
+        .powerbi-embed-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .powerbi-placeholder {
+            display: none;
+            color: var(--text-muted);
+            max-width: 500px;
+        }
+
+        .powerbi-placeholder i {
+            font-size: 64px;
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+        }
+
+        .powerbi-placeholder h3 {
+            color: var(--text-main);
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .powerbi-placeholder p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .powerbi-code-snippet {
+            background-color: #0f172a;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #a5b4fc;
+            text-align: left;
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph-fill ph-squares-four"></i> HEATMAP</a>
+                <a href="/powerbi" class="nav-item active"><i class="ph-fill ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/powerbi" class="active">PowerBI Dashboard</a>
+                </div>
+                <div class="nav-right">
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="powerbi-container">
+                <div class="powerbi-header">
+                    <h2>Analytics & Reporting</h2>
+                    <p>Integrate your custom Microsoft PowerBI dashboard directly into CypherX.</p>
+                </div>
+                
+                <div class="powerbi-embed-wrapper">
+                    <!-- 
+                        USER INSTRUCTIONS:
+                        To embed your PowerBI dashboard, replace the 'src' attribute below with your 
+                        PowerBI embed link and change 'display: none;' to 'display: block;' in the CSS above.
+                    -->
+                    <iframe 
+                        title="CypherX PowerBI Report" 
+                        src="https://app.powerbi.com/reportEmbed?reportId=14bcfd19-ab7d-43ba-b09f-11ffc2d6bde6&autoAuth=true&ctid=5af3546f-83e0-4d2e-93cc-2f9f19d5c8d8" 
+                        frameborder="0" 
+                        allowFullScreen="true">
+                    </iframe>
+
+                    <div class="powerbi-placeholder">
+                        <i class="ph-fill ph-chart-bar"></i>
+                        <h3>Connect Your PowerBI Dashboard</h3>
+                        <p>To view your dashboard here, open <code>templates/powerbi.html</code> and paste your PowerBI "Publish to web" or Secure Embed link into the iframe <code>src</code> attribute.</p>
+                        <div class="powerbi-code-snippet">
+&lt;iframe title="Report" src="<b>https://app.powerbi.com/reportEmbed?reportId=...</b>"&gt;&lt;/iframe&gt;
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>

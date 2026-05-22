@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHERX - Markets</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>CYPHERX</h1>
+            </div>
+            <div class="sidebar-section-title">
+                TERMINAL<br>
+                <span>INSTITUTIONAL GRADE</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item"><i class="ph-fill ph-squares-four"></i> DASHBOARD</a>
+                <a href="/markets" class="nav-item active"><i class="ph ph-currency-btc"></i> MARKETS</a>
+                <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
+                <a href="/heatmap" class="nav-item"><i class="ph ph-squares-four"></i> HEATMAP</a>
+                <a href="/dex" class="nav-item"><i class="ph ph-swap"></i> DEX</a>
+                <a href="/futures" class="nav-item"><i class="ph ph-chart-line-up"></i> FUTURES</a>
+                <a href="/powerbi" class="nav-item"><i class="ph ph-chart-bar"></i> POWERBI</a>
+                <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
+                <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button class="trade-btn">TRADE NOW</button>
+                <div class="bottom-links">
+                    <a href="#"><i class="ph ph-question"></i> SUPPORT</a>
+                    <a href="#"><i class="ph ph-gear"></i> SETTINGS</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-tabs">
+                    <a href="/markets" class="active">Markets</a>
+                    <a href="/converter">Converter</a>
+                    <a href="#">Exchange</a>
+                </div>
+                <div class="nav-right">
+                    <div class="icon-btn"><i class="ph ph-bell"></i></div>
+                    <div class="icon-btn"><i class="ph ph-gear"></i></div>
+                    <div class="profile-avatar" id="profile-avatar-btn" style="cursor: pointer;" title="Change Profile Picture">
+                        <img id="profile-img" src="https://i.pravatar.cc/150?img=11" alt="Profile">
+                        <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <div class="markets-container">
+                <!-- Top Stats -->
+                <div class="markets-stats">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>MARKET CAP</span>
+                            <span class="positive">+2.4%</span>
+                        </div>
+                        <h2>$2.54T</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>24H VOLUME</span>
+                            <span class="positive">+12.8%</span>
+                        </div>
+                        <h2>$84.2B</h2>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>BTC DOMINANCE</span>
+                            <span class="negative">-0.4%</span>
+                        </div>
+                        <h2>52.1%</h2>
+                    </div>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="markets-filters">
+                    <div class="filter-tabs" id="category-filters">
+                        <button class="filter-btn active" data-category="all">ALL ASSETS</button>
+                        <button class="filter-btn" data-category="defi">DEFI</button>
+                        <button class="filter-btn" data-category="ai">AI</button>
+                        <button class="filter-btn" data-category="layer1">LAYER 1</button>
+                    </div>
+                    <div class="search-bar">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="coin-search" placeholder="Search assets...">
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="table-container">
+                    <table class="markets-table">
+                        <thead>
+                            <tr>
+                                <th>RANK</th>
+                                <th>NAME</th>
+                                <th>PRICE</th>
+                                <th>24H CHANGE</th>
+                                <th>MARKET CAP</th>
+                                <th>7D TREND</th>
+                                <th>PREDICTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="markets-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination & Bottom Info -->
+                <div class="table-footer">
+                    <div class="showing-text" id="showing-text">Showing 1-10 of 200 assets</div>
+                    <div class="pagination" id="pagination">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Bottom Widgets -->
+                <div class="bottom-widgets-markets">
+                    <div class="widget market-sentiment">
+                        <h3>MARKET SENTIMENT</h3>
+                        <div class="sentiment-bar-container">
+                            <div class="sentiment-bar">
+                                <div class="bullish-bar" style="width: 65%;"></div>
+                                <div class="bearish-bar" style="width: 35%;"></div>
+                            </div>
+                            <div class="sentiment-labels">
+                                <span class="bullish-text">65% BULLISH</span>
+                                <span class="bearish-text">35% BEARISH</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="widget global-cap">
+                        <div class="cap-info">
+                            <h3>GLOBAL CAP</h3>
+                            <h2>$2.54T</h2>
+                        </div>
+                        <div class="up-indicator">
+                            <span>UP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chart Modal Overlay -->
+    <div class="modal-overlay" id="chart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-coin-name">Coin Name</h2>
+                <button class="close-modal" id="close-modal"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-price" id="modal-coin-price">$0.00</div>
+                <div class="modal-chart-container">
+                    <canvas id="modalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/markets.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+</body>
+</html>
