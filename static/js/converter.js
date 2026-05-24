@@ -3,6 +3,11 @@ let allCoins = [];
 document.addEventListener('DOMContentLoaded', () => {
     fetchCoinsForDropdown();
     renderHistoryChart('24H');
+    window.addEventListener('cypherx:refresh', fetchCoinsForDropdown);
+    window.addEventListener('cypherx:settings-applied', () => {
+        calculateConversion();
+        renderHistoryChart(document.querySelector('.history-widget .timeframes button.active')?.textContent.trim() || '24H');
+    });
 
     document.getElementById('convert-from-amount').addEventListener('input', calculateConversion);
     document.getElementById('convert-from-coin').addEventListener('change', handleCoinChange);
@@ -151,7 +156,10 @@ function calculateConversion() {
     document.getElementById('convert-to-amount').value = result.toFixed(2);
     
     // Update rate card
-    const rateText = `1 ${fromOption.textContent} = ${(fromPrice / toPrice).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6})} ${toOption.textContent}`;
+    const rateValue = fromPrice / toPrice;
+    const rateText = toOption.value === 'usd' && window.CypherXSettings
+        ? `1 ${fromOption.textContent} = ${window.CypherXSettings.formatCurrency(rateValue, false, 6)}`
+        : `1 ${fromOption.textContent} = ${rateValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6})} ${toOption.textContent}`;
     document.getElementById('current-rate-text').textContent = rateText;
     
     // Mock the 24h change for the rate card
@@ -195,15 +203,16 @@ function renderHistoryChart(tf) {
 
     if (historyChartInstance) historyChartInstance.destroy();
 
+    const chartConfig = window.CypherXSettings ? window.CypherXSettings.chartConfig() : { type: 'line', fill: true, tension: 0.4 };
     historyChartInstance = new Chart(ctx, {
-        type: 'line',
+        type: chartConfig.type,
         data: {
             labels: tfData.data.map((_, i) => i),
-            datasets: [{ label: 'BTC/USD', data: tfData.data, borderColor: '#3b82f6', backgroundColor: gradient, borderWidth: 3, fill: true, tension: 0.4, pointRadius: 0, pointHitRadius: 10 }]
+            datasets: [{ label: 'BTC/USD', data: tfData.data, borderColor: '#3b82f6', backgroundColor: gradient, borderWidth: 3, fill: chartConfig.fill, tension: chartConfig.tension, pointRadius: 0, pointHitRadius: 10 }]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, callbacks: { label: (c) => '$' + c.raw.toLocaleString() } } },
+            plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, callbacks: { label: (c) => window.CypherXSettings ? window.CypherXSettings.formatCurrency(c.raw) : '$' + c.raw.toLocaleString() } } },
             scales: { x: { display: false }, y: { display: false, min: tfData.min, max: tfData.max } },
             interaction: { mode: 'nearest', axis: 'x', intersect: false }
         }
@@ -211,7 +220,11 @@ function renderHistoryChart(tf) {
 
     // Update stats below chart
     const statItems = document.querySelectorAll('.history-stats .stat-item h3');
-    if (statItems.length >= 3) { statItems[0].textContent = tfData.low; statItems[1].textContent = tfData.high; statItems[2].textContent = tfData.vol; }
+    if (statItems.length >= 3) {
+        statItems[0].textContent = window.CypherXSettings ? window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(tfData.low)) : tfData.low;
+        statItems[1].textContent = window.CypherXSettings ? window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(tfData.high)) : tfData.high;
+        statItems[2].textContent = tfData.vol;
+    }
 
     // Update subtitle
     const subtitle = document.querySelector('.history-header p');

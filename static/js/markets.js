@@ -13,6 +13,11 @@ const categories = {
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchMarketsData();
+    window.addEventListener('cypherx:refresh', fetchMarketsData);
+    window.addEventListener('cypherx:settings-applied', () => {
+        updateView();
+        if (document.getElementById('chart-modal')?.classList.contains('active')) closeModal();
+    });
 
     document.getElementById('close-modal').addEventListener('click', closeModal);
     document.getElementById('chart-modal').addEventListener('click', (e) => {
@@ -116,12 +121,9 @@ async function fetchMarketsData() {
 }
 
 function formatCurrency(num) {
-    if (num >= 1e9) {
-        return '$' + (num / 1e9).toFixed(1) + 'B';
-    }
-    if (num >= 1e6) {
-        return '$' + (num / 1e6).toFixed(1) + 'M';
-    }
+    if (window.CypherXSettings) return window.CypherXSettings.formatCurrency(num, num >= 1e6);
+    if (num >= 1e9) return '$' + (num / 1e9).toFixed(1) + 'B';
+    if (num >= 1e6) return '$' + (num / 1e6).toFixed(1) + 'M';
     return '$' + num.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
@@ -190,17 +192,19 @@ function drawSparkline(canvasId, data, isBullish) {
     
     const color = isBullish ? '#10b981' : '#ef4444';
     
+    const chartConfig = window.CypherXSettings ? window.CypherXSettings.chartConfig() : { type: 'line', fill: false, tension: 0.1 };
     new Chart(ctx, {
-        type: 'line',
+        type: chartConfig.type,
         data: {
             labels: data.map((_, i) => i),
             datasets: [{
                 data: data,
                 borderColor: color,
+                backgroundColor: color + '33',
                 borderWidth: 1.5,
-                fill: false,
+                fill: chartConfig.fill,
                 pointRadius: 0,
-                tension: 0.1
+                tension: chartConfig.tension
             }]
         },
         options: {
@@ -276,8 +280,9 @@ function openModal(coin) {
     gradient.addColorStop(0, color + '66'); // 40% opacity
     gradient.addColorStop(1, color + '00'); // 0% opacity
 
+    const chartConfig = window.CypherXSettings ? window.CypherXSettings.chartConfig() : { type: 'line', fill: true, tension: 0.2 };
     modalChartInstance = new Chart(ctx, {
-        type: 'line',
+        type: chartConfig.type,
         data: {
             labels: data.map((_, i) => i),
             datasets: [{
@@ -286,10 +291,10 @@ function openModal(coin) {
                 borderColor: color,
                 backgroundColor: gradient,
                 borderWidth: 2,
-                fill: true,
+                fill: chartConfig.fill,
                 pointRadius: 0,
                 pointHitRadius: 10,
-                tension: 0.2
+                tension: chartConfig.tension
             }]
         },
         options: {
@@ -302,7 +307,7 @@ function openModal(coin) {
                     intersect: false,
                     callbacks: {
                         label: function(context) {
-                            return '$' + context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6});
+                            return window.CypherXSettings ? window.CypherXSettings.formatCurrency(context.raw, false, 6) : '$' + context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6});
                         }
                     }
                 }

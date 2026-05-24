@@ -245,6 +245,47 @@
         }
         
         .price-row b { color: var(--text-main); }
+
+        @media (max-width: 1200px) {
+            .futures-container {
+                grid-template-columns: 1fr;
+            }
+
+            .trade-terminal {
+                position: static;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .futures-container {
+                padding: 20px 18px;
+            }
+
+            .signals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .futures-container {
+                padding: 16px 12px;
+            }
+
+            .signal-card,
+            .trade-terminal {
+                padding: 16px;
+                border-radius: 10px;
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .signal-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -632,7 +673,7 @@
                         <div class="signal-header">
                             <div class="coin-meta">
                                 <h3>${signal.symbol}/USDT</h3>
-                                <span>${signal.name} • ${signal.price}</span>
+                                <span>${signal.name} • ${formatSignalPrice(signal.price)}</span>
                             </div>
                             <div class="action-badge ${isLong ? 'long' : 'short'}">
                                 ${signal.action}
@@ -694,9 +735,18 @@
             updateCost();
         }
 
+        function formatSignalPrice(price) {
+            if (!window.CypherXSettings) return price;
+            return window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(price));
+        }
+
+        window.addEventListener('cypherx:refresh', loadSignals);
+        window.addEventListener('cypherx:settings-applied', () => {
+            loadSignals();
+        });
+
         // Initialize
         loadSignals();
-        setInterval(loadSignals, 30000); // Refresh every 30s
     </script>
 </body>
 </html>

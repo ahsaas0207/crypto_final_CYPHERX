@@ -3,6 +3,12 @@ let globalPortfolioData = { holdings: [] };
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchPortfolioData();
+    window.addEventListener('cypherx:refresh', fetchPortfolioData);
+    window.addEventListener('cypherx:settings-applied', () => {
+        processPortfolio(globalPortfolioData, globalMarketsData);
+        renderDistributionChart(globalPortfolioData, globalMarketsData);
+        renderPulseChart(document.querySelector('.pulse-tabs button.active')?.textContent.trim() || 'LIVE');
+    });
 
     // Deposit button -> now "Add Asset"
     const depositBtn = document.querySelector('.btn-primary');
@@ -155,7 +161,7 @@ async function fetchPortfolioData() {
 }
 
 function formatCurrency(num) {
-    return '$' + num.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    return window.CypherXSettings ? window.CypherXSettings.formatCurrency(num) : '$' + num.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
 function processPortfolio(portfolioData, marketsData) {
@@ -165,7 +171,7 @@ function processPortfolio(portfolioData, marketsData) {
 
     if (portfolioData.holdings.length === 0) {
         tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">No assets in portfolio. Click "Add Asset" to begin.</td></tr>';
-        document.getElementById('total-balance').textContent = '$0.00';
+        document.getElementById('total-balance').textContent = formatCurrency(0);
         const totalCount = document.getElementById('total-assets-count');
         if (totalCount) totalCount.textContent = '0';
         document.getElementById('asset-count').textContent = '0';
@@ -209,9 +215,9 @@ function processPortfolio(portfolioData, marketsData) {
         tr.innerHTML = trHtml;
         tableBody.appendChild(tr);
 
-        // Trade action button -> go to converter
+        // Trade action button -> go to DEX
         tr.querySelector('.trade-action-btn').addEventListener('click', () => {
-            window.location.href = '/converter';
+            window.location.href = '/dex';
         });
 
         // More action button -> show dropdown
@@ -348,11 +354,12 @@ function renderPulseChart(mode) {
     const liveData = [30, 45, 35, 60, 75, 85, 70, 45, 30, 25, 20, 40, 55, 70, 85];
     const hourData = [65, 72, 58, 40, 25, 20, 35, 55, 70, 60, 45, 68, 42, 28, 78];
 
+    const chartConfig = window.CypherXSettings ? window.CypherXSettings.chartConfig() : { type: 'bar' };
     pulseChartInstance = new Chart(ctx, {
-        type: 'bar',
+        type: chartConfig.style === 'line' || chartConfig.style === 'area' ? 'line' : 'bar',
         data: {
             labels: Array.from({length: 15}, (_, i) => i),
-            datasets: [{ data: mode === 'LIVE' ? liveData : hourData, backgroundColor: mode === 'LIVE' ? liveColors : hourColors, borderWidth: 0, borderRadius: 2, barPercentage: 0.9, categoryPercentage: 1.0 }]
+            datasets: [{ data: mode === 'LIVE' ? liveData : hourData, borderColor: '#3b82f6', backgroundColor: mode === 'LIVE' ? liveColors : hourColors, fill: chartConfig.style === 'area', tension: 0.35, borderWidth: 2, borderRadius: 2, barPercentage: 0.9, categoryPercentage: 1.0 }]
         },
         options: {
             responsive: true, maintainAspectRatio: false,
@@ -362,4 +369,3 @@ function renderPulseChart(mode) {
         }
     });
 }
-

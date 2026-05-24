@@ -1,3 +1,85 @@
+// ======== USER SETTINGS ========
+const CYPHERX_DEFAULT_SETTINGS = {
+    currency: 'USD',
+    notifications: true,
+    chartStyle: 'line',
+    refresh: '60'
+};
+
+const CYPHERX_CURRENCY = {
+    USD: { symbol: '$', rate: 1, locale: 'en-US' },
+    EUR: { symbol: '€', rate: 0.92, locale: 'de-DE' },
+    GBP: { symbol: '£', rate: 0.79, locale: 'en-GB' },
+    INR: { symbol: '₹', rate: 83.2, locale: 'en-IN' }
+};
+
+function getCypherXSettings() {
+    return {
+        currency: localStorage.getItem('cypherx_currency') || CYPHERX_DEFAULT_SETTINGS.currency,
+        notifications: localStorage.getItem('cypherx_notifications') !== 'false',
+        chartStyle: localStorage.getItem('cypherx_chart_style') || CYPHERX_DEFAULT_SETTINGS.chartStyle,
+        refresh: localStorage.getItem('cypherx_refresh') || CYPHERX_DEFAULT_SETTINGS.refresh
+    };
+}
+
+function formatCypherXCurrency(value, compact = false, maximumFractionDigits = 2) {
+    const settings = getCypherXSettings();
+    const currency = CYPHERX_CURRENCY[settings.currency] || CYPHERX_CURRENCY.USD;
+    const converted = Number(value || 0) * currency.rate;
+
+    if (compact && Math.abs(converted) >= 1e12) return currency.symbol + (converted / 1e12).toFixed(2) + 'T';
+    if (compact && Math.abs(converted) >= 1e9) return currency.symbol + (converted / 1e9).toFixed(1) + 'B';
+    if (compact && Math.abs(converted) >= 1e6) return currency.symbol + (converted / 1e6).toFixed(1) + 'M';
+
+    return currency.symbol + converted.toLocaleString(currency.locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits
+    });
+}
+
+function parseCypherXMoney(text) {
+    const raw = String(text || '').trim();
+    const multiplier = raw.toUpperCase().includes('T') ? 1e12 : raw.toUpperCase().includes('B') ? 1e9 : raw.toUpperCase().includes('M') ? 1e6 : 1;
+    const number = parseFloat(raw.replace(/[^0-9.-]/g, ''));
+    return Number.isFinite(number) ? number * multiplier : 0;
+}
+
+function getCypherXChartConfig() {
+    const style = getCypherXSettings().chartStyle;
+    return {
+        style,
+        type: style === 'candle' ? 'bar' : 'line',
+        fill: style === 'area',
+        tension: style === 'line' ? 0.25 : 0.4
+    };
+}
+
+function applyCypherXSettings() {
+    const settings = getCypherXSettings();
+    document.documentElement.dataset.currency = settings.currency;
+    document.documentElement.dataset.chartStyle = settings.chartStyle;
+    document.documentElement.dataset.notifications = settings.notifications ? 'on' : 'off';
+    document.documentElement.dataset.refresh = settings.refresh;
+    window.dispatchEvent(new CustomEvent('cypherx:settings-applied', { detail: settings }));
+}
+
+window.CypherXSettings = {
+    get: getCypherXSettings,
+    apply: applyCypherXSettings,
+    formatCurrency: formatCypherXCurrency,
+    parseMoney: parseCypherXMoney,
+    chartConfig: getCypherXChartConfig
+};
+
+let cypherXRefreshTimer = null;
+function startCypherXRefreshTimer() {
+    if (cypherXRefreshTimer) clearInterval(cypherXRefreshTimer);
+    const seconds = parseInt(getCypherXSettings().refresh, 10) || 60;
+    cypherXRefreshTimer = setInterval(() => {
+        window.dispatchEvent(new CustomEvent('cypherx:refresh'));
+    }, seconds * 1000);
+}
+
 // ======== TOAST NOTIFICATION SYSTEM ========
 function showToast(message, type = 'info', duration = 3000) {
     let container = document.getElementById('toast-container');
@@ -35,6 +117,9 @@ function showGlobalModal(title, bodyHtml, actions = []) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    applyCypherXSettings();
+    startCypherXRefreshTimer();
+
     // ======== PROFILE PICTURE ========
     const profileAvatarBtn = document.getElementById('profile-avatar-btn');
     const profileUpload = document.getElementById('profile-upload');
@@ -77,6 +162,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // ======== TRADE NOW BUTTON ========
     const tradeBtn = document.querySelector('.trade-btn');
     if (tradeBtn) {
+        tradeBtn.addEventListener('click', (e) => {
+            e.stopImmediatePropagation();
+            window.location.href = '/dex';
+        }, true);
         tradeBtn.addEventListener('click', () => {
             showGlobalModal('Trade Now', `
                 <p style="color:var(--text-muted);margin-bottom:20px;">Select a pair to start trading</p>
@@ -121,6 +210,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!icon) return;
         if (icon.classList.contains('ph-bell')) {
             btn.addEventListener('click', () => {
+                if (!getCypherXSettings().notifications) {
+                    showGlobalModal('Notifications Disabled', `
+                        <p style="color:var(--text-muted);line-height:1.6;">Price alerts and updates are turned off. Enable notifications in Settings to see live alerts here.</p>
+                    `, [{ label: 'Open Settings', primary: true, onClick: () => openSettingsModal() }, { label: 'Close' }]);
+                    return;
+                }
                 showGlobalModal('Notifications', `
                     <div class="notif-list">
                         <div class="notif-row unread"><div class="notif-dot green"></div><div><strong>BTC Price Alert</strong><p>Bitcoin crossed $68,000 — up 2.4% today</p><small>2 min ago</small></div></div>
@@ -170,8 +265,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function openSettingsModal() {
-    const currency = localStorage.getItem('cypherx_currency') || 'USD';
-    const notif = localStorage.getItem('cypherx_notifications') !== 'false';
+    const settings = getCypherXSettings();
+    const currency = settings.currency;
+    const notif = settings.notifications;
+    const chartStyle = settings.chartStyle;
+    const refresh = settings.refresh;
     showGlobalModal('Settings', `
         <div class="settings-list">
             <div class="setting-row"><div><strong>Currency</strong><br><small style="color:var(--text-muted)">Display currency</small></div>
@@ -179,11 +277,20 @@ function openSettingsModal() {
             <div class="setting-row"><div><strong>Notifications</strong><br><small style="color:var(--text-muted)">Price alerts & updates</small></div>
                 <label class="toggle-switch"><input type="checkbox" id="set-notif" ${notif?'checked':''}><span class="toggle-slider"></span></label></div>
             <div class="setting-row"><div><strong>Chart Style</strong><br><small style="color:var(--text-muted)">Default chart type</small></div>
-                <select id="set-chart" class="settings-select"><option value="line" selected>Line</option><option value="candle">Candlestick</option><option value="area">Area</option></select></div>
+                <select id="set-chart" class="settings-select"><option value="line" ${chartStyle==='line'?'selected':''}>Line</option><option value="candle" ${chartStyle==='candle'?'selected':''}>Bar</option><option value="area" ${chartStyle==='area'?'selected':''}>Area</option></select></div>
             <div class="setting-row"><div><strong>Data Refresh</strong><br><small style="color:var(--text-muted)">Auto-refresh interval</small></div>
-                <select id="set-refresh" class="settings-select"><option value="30">30s</option><option value="60" selected>1 min</option><option value="300">5 min</option></select></div>
+                <select id="set-refresh" class="settings-select"><option value="30" ${refresh==='30'?'selected':''}>30s</option><option value="60" ${refresh==='60'?'selected':''}>1 min</option><option value="300" ${refresh==='300'?'selected':''}>5 min</option></select></div>
         </div>
-    `, [{ label: 'Save Settings', primary: true, onClick: () => { localStorage.setItem('cypherx_currency', document.getElementById('set-currency').value); localStorage.setItem('cypherx_notifications', document.getElementById('set-notif').checked); showToast('Settings saved!', 'success'); }}, { label: 'Cancel' }]);
+    `, [{ label: 'Save Settings', primary: true, onClick: () => {
+        localStorage.setItem('cypherx_currency', document.getElementById('set-currency').value);
+        localStorage.setItem('cypherx_notifications', document.getElementById('set-notif').checked);
+        localStorage.setItem('cypherx_chart_style', document.getElementById('set-chart').value);
+        localStorage.setItem('cypherx_refresh', document.getElementById('set-refresh').value);
+        applyCypherXSettings();
+        startCypherXRefreshTimer();
+        window.dispatchEvent(new CustomEvent('cypherx:refresh'));
+        showToast('Settings saved and applied', 'success');
+    }}, { label: 'Cancel' }]);
 }
 
 // ======== SIP CALCULATOR ========

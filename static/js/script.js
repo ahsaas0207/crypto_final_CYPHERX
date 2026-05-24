@@ -25,6 +25,8 @@ const chartDataByTimeframe = {
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchDashboardData();
+    window.addEventListener('cypherx:refresh', fetchDashboardData);
+    window.addEventListener('cypherx:settings-applied', fetchDashboardData);
 
     const timeframeBtns = document.querySelectorAll('.timeframe-btn');
     timeframeBtns.forEach(btn => {
@@ -133,22 +135,26 @@ function populateTickers(tickers, globalMcap) {
         
         const div = document.createElement('div');
         div.className = 'ticker-item';
+        const price = window.CypherXSettings ? window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(ticker.price)) : ticker.price;
         div.innerHTML = `
-            <span>${ticker.symbol}</span> ${ticker.price} <span class="${changeClass}">${ticker.change}</span>
+            <span>${ticker.symbol}</span> ${price} <span class="${changeClass}">${ticker.change}</span>
         `;
         container.appendChild(div);
     });
     
     const mcapEl = document.getElementById('global-mcap');
-    if (mcapEl) mcapEl.textContent = `GLOBAL MCAP: ${globalMcap}`;
+    const formattedMcap = window.CypherXSettings ? window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(globalMcap), true) : globalMcap;
+    if (mcapEl) mcapEl.textContent = `GLOBAL MCAP: ${formattedMcap}`;
 }
 
 function populateMainChart(data) {
     const container = document.getElementById('main-price-container');
     if (!container) return;
+    const price = window.CypherXSettings ? window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(data.current_price)) : data.current_price;
+    const predictionDiff = window.CypherXSettings ? '+' + window.CypherXSettings.formatCurrency(window.CypherXSettings.parseMoney(data.prediction_diff)) : data.prediction_diff;
     container.innerHTML = `
-        <h1>${data.current_price}</h1>
-        <span class="change">${data.prediction_diff} (${data.prediction_percent})</span>
+        <h1>${price}</h1>
+        <span class="change">${predictionDiff} (${data.prediction_percent})</span>
     `;
 }
 
@@ -250,9 +256,10 @@ function renderChart() {
 
     const activeTF = document.querySelector('.timeframe-btn.active')?.getAttribute('data-timeframe') || '1H';
     const tfData = chartDataByTimeframe[activeTF];
+    const chartConfig = window.CypherXSettings ? window.CypherXSettings.chartConfig() : { type: 'line', fill: false, tension: 0.4 };
 
     mainChartInstance = new Chart(ctx, {
-        type: 'line',
+        type: chartConfig.type,
         data: {
             labels: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', 'NOW', '+1H', '+2H', '+3H', '+4H'],
             datasets: [{
@@ -261,8 +268,8 @@ function renderChart() {
                 borderColor: '#3b82f6',
                 backgroundColor: gradient,
                 borderWidth: 2,
-                fill: true,
-                tension: 0.4,
+                fill: chartConfig.fill,
+                tension: chartConfig.tension,
                 pointRadius: 0,
                 pointHitRadius: 10
             },
@@ -270,10 +277,11 @@ function renderChart() {
                 label: 'Prediction',
                 data: tfData.prediction,
                 borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.25)',
                 borderWidth: 2,
                 borderDash: [5, 5],
                 fill: false,
-                tension: 0.4,
+                tension: chartConfig.tension,
                 pointRadius: (ctx) => {
                     return ctx.dataIndex === 7 || ctx.dataIndex === 11 ? 5 : 0;
                 },
@@ -291,7 +299,7 @@ function renderChart() {
                     callbacks: {
                         label: function(context) {
                             if (context.raw !== null) {
-                                return '$' + context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                return window.CypherXSettings ? window.CypherXSettings.formatCurrency(context.raw) : '$' + context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
                             }
                             return null;
                         }

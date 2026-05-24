@@ -158,6 +158,40 @@
             color: var(--text-muted);
             font-size: 15px;
         }
+
+        @media (max-width: 900px) {
+            .page-header,
+            .dex-grid {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .dex-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 18px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page-header {
+                padding: 24px 12px 8px;
+            }
+
+            .page-header h2 {
+                font-size: 22px;
+            }
+
+            .dex-grid {
+                grid-template-columns: 1fr;
+                padding: 12px;
+                gap: 14px;
+            }
+
+            .dapp-card {
+                padding: 16px;
+                border-radius: 10px;
+            }
+        }
     </style>
 </head>
 <body>

@@ -92,6 +92,33 @@
             overflow-x: auto;
             border: 1px solid #1e293b;
         }
+
+        @media (max-width: 900px) {
+            .powerbi-container {
+                height: auto;
+                min-height: calc(100vh - 150px);
+                padding: 20px 18px;
+            }
+
+            .powerbi-embed-wrapper {
+                min-height: 70vh;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .powerbi-container {
+                padding: 16px 12px;
+            }
+
+            .powerbi-header h2 {
+                font-size: 20px;
+            }
+
+            .powerbi-embed-wrapper {
+                min-height: 65vh;
+                border-radius: 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -110,6 +137,8 @@
                 <a href="/markets" class="nav-item"><i class="ph ph-currency-btc"></i> MARKETS</a>
                 <a href="/converter" class="nav-item"><i class="ph ph-calculator"></i> CONVERTER</a>
                 <a href="/heatmap" class="nav-item"><i class="ph-fill ph-squares-four"></i> HEATMAP</a>
+                <a href="/dex" class="nav-item"><i class="ph ph-swap"></i> DEX</a>
+                <a href="/futures" class="nav-item"><i class="ph ph-chart-line-up"></i> FUTURES</a>
                 <a href="/powerbi" class="nav-item active"><i class="ph-fill ph-chart-bar"></i> POWERBI</a>
                 <a href="/portfolio" class="nav-item"><i class="ph ph-wallet"></i> PORTFOLIO</a>
                 <a href="/sip" class="nav-item"><i class="ph ph-chart-line-up"></i> SIP CALC</a>
@@ -154,7 +183,7 @@
                     -->
                     <iframe 
                         title="CypherX PowerBI Report" 
-                        src="https://app.powerbi.com/reportEmbed?reportId=14bcfd19-ab7d-43ba-b09f-11ffc2d6bde6&autoAuth=true&ctid=5af3546f-83e0-4d2e-93cc-2f9f19d5c8d8" 
+                        src="https://app.powerbi.com/reportEmbed?reportId=14bcfd19-ab7d-43ba-b09f-11ffc2d6bde6&pageName=26bb5e5c3be4573a3e02&autoAuth=true" 
                         frameborder="0" 
                         allowFullScreen="true">
                     </iframe>

@@ -2,6 +2,8 @@ let currentHeatmapTimeframe = '24H';
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchHeatmapData();
+    window.addEventListener('cypherx:refresh', fetchHeatmapData);
+    window.addEventListener('cypherx:settings-applied', fetchHeatmapData);
 
     // Timeframe buttons
     const timeframeBtns = document.querySelectorAll('.heatmap-controls .timeframes button');
@@ -48,11 +50,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Floating action button -> go to converter
+    // Floating action button -> go to DEX
     const fab = document.querySelector('.floating-action-btn');
     if (fab) {
         fab.addEventListener('click', () => {
-            window.location.href = '/converter';
+            window.location.href = '/dex';
         });
     }
 });
@@ -69,7 +71,7 @@ async function fetchHeatmapData() {
 }
 
 function formatCurrency(num) {
-    return '$' + num.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6});
+    return window.CypherXSettings ? window.CypherXSettings.formatCurrency(num, false, 6) : '$' + num.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6});
 }
 
 function getColorClass(percentage) {
@@ -137,7 +139,7 @@ function updateHeatmapBlocks(coins) {
                     <div style="padding:12px;background:var(--bg-panel-light);border-radius:8px;"><small style="color:var(--text-muted);">ATH</small><br><strong>${formatCurrency(coinData.ath)}</strong></div>
                 </div>
             `, [
-                { label: 'Trade', primary: true, onClick: () => window.location.href = '/converter' },
+                { label: 'Trade', primary: true, onClick: () => window.location.href = '/dex' },
                 { label: 'View Markets', onClick: () => window.location.href = `/markets?q=${coinData.symbol}` }
             ]);
         };

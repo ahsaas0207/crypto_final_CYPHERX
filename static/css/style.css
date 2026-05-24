@@ -2237,3 +2237,380 @@ Actually let's extend MATIC to bottom */
         grid-template-columns: 1fr;
     }
 }
+
+/* ======== RESPONSIVE LAYOUT ======== */
+@media (max-width: 1200px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+    }
+
+    .app-container {
+        min-height: 100vh;
+        height: auto;
+    }
+
+    .dashboard-grid,
+    .portfolio-top-grid,
+    .portfolio-middle-grid,
+    .converter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .chart-widget,
+    .gainers-widget,
+    .pulse-widget,
+    .accuracy-widget,
+    .whale-widget {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    .chart-widget,
+    .whale-widget,
+    .history-widget {
+        grid-column: 1 / -1;
+    }
+
+    .markets-stats,
+    .bottom-widgets-markets {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .heatmap-grid {
+        min-height: 620px;
+    }
+}
+
+@media (max-width: 900px) {
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        padding: 12px 14px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+        padding: 0 0 10px;
+    }
+
+    .logo h1 {
+        font-size: 18px;
+    }
+
+    .sidebar-section-title,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+    }
+
+    .nav-item {
+        flex: 0 0 auto;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--bg-panel);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+        border-right: 1px solid var(--accent-blue);
+        border-color: var(--accent-blue);
+    }
+
+    .nav-item i {
+        font-size: 16px;
+    }
+
+    .main-content {
+        overflow: visible;
+    }
+
+    .top-nav {
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 18px;
+    }
+
+    .nav-tabs {
+        gap: 16px;
+        overflow-x: auto;
+        max-width: 100%;
+        padding-bottom: 2px;
+    }
+
+    .nav-tabs a {
+        white-space: nowrap;
+    }
+
+    .nav-right {
+        gap: 10px;
+    }
+
+    .search-bar input {
+        width: 150px;
+    }
+
+    .ticker-tape {
+        align-items: flex-start;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 12px 18px;
+    }
+
+    .tickers {
+        gap: 16px;
+        white-space: nowrap;
+    }
+
+    .global-mcap {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .dashboard-grid,
+    .markets-container,
+    .portfolio-container,
+    .converter-container,
+    .heatmap-container,
+    .sip-page-container {
+        padding: 20px 18px;
+    }
+
+    .dashboard-grid,
+    .portfolio-top-grid,
+    .portfolio-middle-grid,
+    .converter-grid,
+    .converter-bottom-widgets,
+    .sip-result-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .markets-filters,
+    .heatmap-header,
+    .history-header,
+    .sip-page-header,
+    .assets-table-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .filter-tabs,
+    .heatmap-controls,
+    .timeframes {
+        overflow-x: auto;
+    }
+
+    .markets-stats,
+    .bottom-widgets-markets {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .table-container,
+    .assets-table-widget,
+    .sip-yearly-table-wrap {
+        overflow-x: auto;
+    }
+
+    .markets-table,
+    .data-table,
+    .sip-yearly-table {
+        min-width: 720px;
+    }
+
+    .chart-header,
+    .chart-controls,
+    .chart-x-axis,
+    .history-stats,
+    .sip-chart-header,
+    .sip-breakdown-legend {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .chart-price h1 {
+        font-size: 30px;
+    }
+
+    .chart-container,
+    .history-chart-container,
+    .sip-chart-container {
+        min-height: 260px;
+    }
+
+    .heatmap-container {
+        height: auto;
+        min-height: calc(100vh - 150px);
+    }
+
+    .heatmap-grid {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+        grid-auto-rows: 130px;
+        grid-template-rows: none;
+        min-height: 0;
+    }
+
+    .heat-block {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        min-height: 130px;
+    }
+
+    .block-btc,
+    .block-eth,
+    .block-doge {
+        grid-column: span 2 !important;
+    }
+
+    .modal-content,
+    .global-modal-box {
+        width: calc(100vw - 28px);
+        max-width: calc(100vw - 28px);
+    }
+}
+
+@media (max-width: 560px) {
+    body {
+        font-size: 13px;
+    }
+
+    .top-nav {
+        flex-direction: column;
+    }
+
+    .nav-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .search-bar {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+    }
+
+    .search-bar input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .icon-btn {
+        font-size: 18px;
+    }
+
+    .profile-avatar img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .dashboard-grid,
+    .markets-container,
+    .portfolio-container,
+    .converter-container,
+    .heatmap-container,
+    .sip-page-container {
+        padding: 16px 12px;
+    }
+
+    .widget,
+    .stat-card,
+    .sip-calculator-widget,
+    .sip-chart-widget,
+    .sip-breakdown-widget {
+        padding: 16px;
+        border-radius: 8px;
+    }
+
+    .chart-header,
+    .accuracy-content,
+    .pulse-content,
+    .balance-actions,
+    .convert-input-group,
+    .global-cap,
+    .setting-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .chart-title h2,
+    .history-header h2,
+    .converter-widget h2,
+    .sip-page-header h2 {
+        font-size: 20px;
+    }
+
+    .chart-price h1,
+    .accuracy-value h2,
+    .balance-amount h2,
+    .sip-big-value {
+        font-size: 26px;
+    }
+
+    .chart-x-axis {
+        display: none;
+    }
+
+    .heatmap-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: 120px;
+    }
+
+    .block-btc,
+    .block-eth,
+    .block-doge {
+        grid-column: auto !important;
+    }
+
+    .heat-content h1 {
+        font-size: 30px;
+    }
+
+    .sip-results {
+        grid-template-columns: 1fr;
+    }
+
+    .sip-bar-visual,
+    .sip-bar-legend {
+        grid-column: auto;
+    }
+
+    .toast {
+        min-width: 0;
+        max-width: calc(100vw - 24px);
+    }
+
+    #toast-container {
+        left: 12px;
+        right: 12px;
+        top: 12px;
+    }
+}
